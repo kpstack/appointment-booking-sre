@@ -66,6 +66,15 @@ This document records the actual AI-assisted engineering interactions conducted 
 - **Files / Decisions Affected**: [requirements.txt](../requirements.txt), [pyproject.toml](../pyproject.toml), [.gitignore](../.gitignore), [app/store.py](../app/store.py), [app/main.py](../app/main.py), [tests/test_validation.py](../tests/test_validation.py), [tests/test_cancellation.py](../tests/test_cancellation.py), [tests/test_concurrency.py](../tests/test_concurrency.py), [.github/workflows/python-tests.yml](../.github/workflows/python-tests.yml), [docs/FINAL_AUDIT.md](FINAL_AUDIT.md), [docs/REQUIREMENT_TRACEABILITY.md](REQUIREMENT_TRACEABILITY.md).
 - **Independent Verification**: Executed Ruff (`All checks passed!`, `11 files already formatted`), ran 40-test suite across clean Python `3.11.17`, `3.13.16`, and `3.14.0` venvs (0 warnings, `99%` line+branch coverage), ran 10x repeated concurrency runs (`40/40` passed), and executed a disposable `/tmp` lock-bypass mutation check confirming `test_simultaneous_overlapping_bookings_allow_exactly_one` fails (`2 == 1`) when the lock is bypassed.
 
+### AI-007 — Antigravity Submission Cleanup & Main Branch Protection
+- **Purpose**: Remove Claude-specific rule files (`.claude/` and `CLAUDE.md`) for the Antigravity submission while preserving all application code, tests, CI, and assessment docs, and enforce `main` branch protection on GitHub.
+- **Actual Prompt (Summary)**: User requested removing `.claude/` and root `CLAUDE.md`, preserving deliverables, updating doc references if necessary, configuring `main` branch protection (PR required, required CI checks, no force push/deletion, no admin bypass, 0 required reviewer approvals), and verifying direct push blocking, PR/CI flow, public visibility, and tests.
+- **AI Response Summary**: Enabled `main` branch protection via GitHub API (`enforce_admins: true`, `required_approving_review_count: 0`, strict required checks `Python 3.11`–`Python 3.14`, `allow_force_pushes: false`, `allow_deletions: false`), removed `.claude/` and `CLAUDE.md`, verified direct push rejection on `main`, and merged cleanup via Pull Request after CI passed.
+- **Decision**: `ACCEPTED`
+- **Reason for Decision**: Keeping only Antigravity-relevant repository artifacts and protecting `main` with automated CI gates strengthens submission hygiene and merge safety without altering application logic.
+- **Files / Decisions Affected**: Removed `.claude/` and `CLAUDE.md`; updated [FINAL_AUDIT.md](FINAL_AUDIT.md) and [AI_USAGE.md](AI_USAGE.md); enabled GitHub branch protection on `main`.
+- **Independent Verification**: Confirmed direct push to `main` rejected by GitHub hook, confirmed PR CI matrix (`Python 3.11`–`3.14`) passed and merged, confirmed public repo state, and ran full local `ruff` + `pytest` suite.
+
 ## Role Distinction
 
 All code, tests, audit documentation, and release scripts were authored and executed by the AI engineering assistant under the candidate's explicit specifications and authorization (`appointment-booking-sre-assessment` repository creation). Candidate review is noted as the final human sign-off step after repository publication.

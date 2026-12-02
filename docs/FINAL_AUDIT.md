@@ -2,8 +2,8 @@
 
 ## Scope & Methodology
 
-Independent review of the existing `appointment-booking/` codebase covering:
-- `CLAUDE.md` and `.claude/rules/*.md`
+Independent review of the `appointment-booking/` codebase covering:
+- Root project governance files present during the initial audit (subsequently removed in the Antigravity submission cleanup while preserving all code, tests, CI, and documentation)
 - `app/models.py`, `app/store.py`, `app/service.py`, `app/main.py`
 - `tests/conftest.py`, `tests/test_booking.py`, `tests/test_cancellation.py`, `tests/test_validation.py`, `tests/test_concurrency.py`
 - `requirements.txt`, `README.md`, and `docs/*.md`
