@@ -1,6 +1,6 @@
 # Appointment Booking & Cancellation Service
 
-[![Python Tests & Lint](https://github.com/kpstack/appointment-booking-sre-assessment/actions/workflows/python-tests.yml/badge.svg)](https://github.com/kpstack/appointment-booking-sre-assessment/actions/workflows/python-tests.yml)
+[![Python Tests & Lint](https://github.com/kpstack/appointment-booking-sre/actions/workflows/python-tests.yml/badge.svg)](https://github.com/kpstack/appointment-booking-sre/actions/workflows/python-tests.yml)
 
 A minimal, thread-safe Python REST service for booking and cancelling provider appointments in memory without overlapping active intervals.
 
