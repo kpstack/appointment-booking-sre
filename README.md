@@ -28,7 +28,7 @@ A minimal, thread-safe Python REST service for booking and cancelling provider a
 
 ## 3. Technology Stack
 
-- **Language**: Python 3.11+ (verified locally on `3.11.17`, `3.13.16`, `3.14.0`; CI matrix covers `3.11`–`3.14`)
+- **Language**: Python 3.11+ (verified locally on `3.11.17`, `3.13.16`, `3.14.0`; PR CI verifies Python `3.11`)
 - **API & Validation**: FastAPI (`0.135.1`), Starlette (`0.50.0`), Pydantic (`2.12.5`), Uvicorn (`0.34.2`)
 - **Synchronization & Storage**: Python standard library `threading.Lock` + in-memory `dict`
 - **Quality & Testing**: Pytest (`8.4.2`), HTTPX (`0.28.1`), pytest-cov (`6.1.1`), Ruff (`0.11.12`)

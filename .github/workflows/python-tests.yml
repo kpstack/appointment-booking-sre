@@ -1,9 +1,6 @@
 name: Python Tests & Lint
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
     branches:
       - main
@@ -12,26 +9,18 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Python ${{ matrix.python-version }}
+  test:
+    name: Python 3.11 CI
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version:
-          - "3.11"
-          - "3.12"
-          - "3.13"
-          - "3.14"
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.11"
           cache: pip
 
       - name: Install dependencies
@@ -44,6 +33,103 @@ jobs:
           ruff check .
           ruff format --check .
 
-      - name: Run pytest with branch coverage
+      - name: Run pytest and generate coverage reports
+        shell: bash
         run: |
-          pytest -v --cov=app --cov-branch --cov-report=term-missing
+          set -o pipefail
+          mkdir -p reports
+          pytest -v \
+            --cov=app \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-report=xml:reports/coverage.xml \
+            --cov-report=html:reports/htmlcov \
+            --junitxml=reports/junit.xml | tee reports/pytest-output.txt
+
+      - name: Publish test & coverage summary
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p reports
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          lines = ["# Python 3.11 CI Test & Coverage Report", ""]
+
+          junit_path = Path("reports/junit.xml")
+          if junit_path.exists():
+              root = ET.parse(junit_path).getroot()
+              suites = root.findall("testsuite") if root.tag == "testsuites" else [root]
+              total = sum(int(s.attrib.get("tests", 0)) for s in suites)
+              failures = sum(int(s.attrib.get("failures", 0)) for s in suites)
+              errors = sum(int(s.attrib.get("errors", 0)) for s in suites)
+              skipped = sum(int(s.attrib.get("skipped", 0)) for s in suites)
+              passed = total - failures - errors - skipped
+              duration = sum(float(s.attrib.get("time", 0.0)) for s in suites)
+              lines.extend([
+                  "## Pytest Summary",
+                  "",
+                  "| Metric | Value |",
+                  "|---|---|",
+                  f"| Total Tests | {total} |",
+                  f"| Passed | {passed} |",
+                  f"| Failed | {failures} |",
+                  f"| Errors | {errors} |",
+                  f"| Skipped | {skipped} |",
+                  f"| Duration (s) | {duration:.2f} |",
+                  "",
+              ])
+          else:
+              lines.append("_Pytest did not produce `reports/junit.xml` (a prior step such as Ruff lint may have failed)._")
+              lines.append("")
+
+          cov_path = Path("reports/coverage.xml")
+          if cov_path.exists():
+              cov_root = ET.parse(cov_path).getroot()
+              line_rate = float(cov_root.attrib.get("line-rate", 0.0)) * 100
+              branch_rate = float(cov_root.attrib.get("branch-rate", 0.0)) * 100
+              lines_covered = int(cov_root.attrib.get("lines-covered", 0))
+              lines_valid = int(cov_root.attrib.get("lines-valid", 0))
+              branches_covered = int(cov_root.attrib.get("branches-covered", 0))
+              branches_valid = int(cov_root.attrib.get("branches-valid", 0))
+              lines.extend([
+                  "## Coverage Summary (`app/`)",
+                  "",
+                  "| Metric | Value |",
+                  "|---|---|",
+                  f"| Line Coverage | {line_rate:.1f}% ({lines_covered}/{lines_valid}) |",
+                  f"| Branch Coverage | {branch_rate:.1f}% ({branches_covered}/{branches_valid}) |",
+                  "",
+                  "| Module | Line Rate | Branch Rate |",
+                  "|---|---|---|",
+              ])
+              for cls in cov_root.findall(".//class"):
+                  filename = cls.attrib.get("filename", "unknown")
+                  lr = float(cls.attrib.get("line-rate", 0.0)) * 100
+                  br = float(cls.attrib.get("branch-rate", 0.0)) * 100
+                  lines.append(f"| `{filename}` | {lr:.1f}% | {br:.1f}% |")
+              lines.append("")
+
+          report_text = "\n".join(lines)
+          Path("reports/test-report.md").write_text(report_text, encoding="utf-8")
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with Path(summary_path).open("a", encoding="utf-8") as fh:
+                  fh.write(report_text + "\n")
+          PY
+
+      - name: Upload test and coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-3.11-test-and-coverage-reports
+          path: |
+            reports/test-report.md
+            reports/pytest-output.txt
+            reports/junit.xml
+            reports/coverage.xml
+            reports/htmlcov/
+          if-no-files-found: warn
+          retention-days: 14

@@ -9,11 +9,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Coverage artifacts
+# Coverage & report artifacts
 .coverage
 .coverage.*
 coverage.xml
 htmlcov/
+reports/
 
 # Environment & secrets
 .env
