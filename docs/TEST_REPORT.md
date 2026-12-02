@@ -7,7 +7,7 @@
   - `Python 3.14.0` (primary `.venv`)
   - `Python 3.13.16` (clean verification venv)
   - `Python 3.11.17` (clean verification venv)
-- **CI Matrix Target**: Python `3.11`, `3.12`, `3.13`, `3.14` via `.github/workflows/python-tests.yml` (`3.12` is not installed locally and is verified in GitHub Actions)
+- **CI Target**: Python `3.11` on `pull_request` to `main` via `.github/workflows/python-tests.yml` (uploads test and coverage reports as artifacts and publishes a step summary)
 
 ## 2. Pinned Dependency Versions (`requirements.txt`)
 
